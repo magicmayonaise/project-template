@@ -1,0 +1,7 @@
+# Working on {{ project_name }}
+
+- Set up: `uv sync`, then `uv run pre-commit install`.
+- Before you finish: `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` must pass.
+- Code goes in `src/{{ package_name }}/`, tests in `tests/`.
+- Record a decision that is hard to reverse as `docs/adr/NNNN-short-title.md`, using the next free number.
+- Do not edit `tests/test_structure.py` here. It comes from the project template.

@@ -1,0 +1,73 @@
+# Copier settings. Use: uvx copier copy gh:magicmayonaise/project-template <folder>
+_min_copier_version: "9.0.0"
+_subdirectory: template
+
+# These files belong to the project once they exist: updates never touch them.
+# Everything else (CI, pre-commit, the structure check) stays managed by the template.
+# "copier update" merges template changes into those files and keeps local edits.
+_skip_if_exists:
+  - .gitignore
+  - .python-version
+  - AGENTS.md
+  - CLAUDE.md
+  - LICENSE
+  - README.md
+  - docs/adr/*
+  - pyproject.toml
+  - src/**
+  - tests/test_smoke.py
+
+# For a project that is already under way, add only the shared checks and docs.
+_exclude:
+  - "{% if existing %}src{% endif %}"
+  - "{% if existing %}tests/test_smoke.py{% endif %}"
+  - "{% if existing %}pyproject.toml{% endif %}"
+  - "{% if existing %}/README.md{% endif %}"
+  - "{% if existing %}docs/adr/0001-record-decisions.md{% endif %}"
+  - "{% if existing %}AGENTS.md{% endif %}"
+  - "{% if existing %}CLAUDE.md{% endif %}"
+  - "{% if existing %}.gitignore{% endif %}"
+  - "{% if existing %}.python-version{% endif %}"
+  - "{% if license == 'none' %}LICENSE{% endif %}"
+  - "{% if not add_ci %}.github{% endif %}"
+  - "{% if not add_pre_commit %}.pre-commit-config.yaml{% endif %}"
+
+existing:
+  type: bool
+  default: false
+  help: Is this project already under way? (yes adds only the shared checks and docs)
+add_ci:
+  type: bool
+  default: true
+  help: Add the standard CI workflow? (no if the project already has its own)
+  when: "{{ existing }}"
+add_pre_commit:
+  type: bool
+  default: true
+  help: Add the standard pre-commit checks? (no if the project already has its own)
+  when: "{{ existing }}"
+project_name:
+  type: str
+  help: Project name, lowercase with dashes
+  validator: "{% if not (project_name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$')) %}Use lowercase words with dashes, like my-project{% endif %}"
+package_name:
+  type: str
+  default: "{{ project_name | replace('-', '_') }}"
+  when: "{{ not existing }}"
+description:
+  type: str
+  default: ""
+  help: One sentence a recruiter understands
+  when: "{{ not existing }}"
+python_version:
+  type: str
+  default: "3.12"
+  when: "{{ not existing }}"
+license:
+  type: str
+  default: none
+  choices: {"None (private project)": none, "MIT (public project)": mit}
+author:
+  type: str
+  help: Name for the license
+  when: "{{ license == 'mit' }}"
